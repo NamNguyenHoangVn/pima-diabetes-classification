@@ -1,50 +1,70 @@
-# Phân loại nguy cơ tiểu đường — Pima Indians
+<a id="top"></a>
 
-Ứng dụng demo học máy dự đoán nhãn nhị phân `Outcome` từ bộ dữ liệu Pima Indians Diabetes. Backend FastAPI phục vụ cả giao diện Next.js đã export tĩnh và API trên cùng một địa chỉ; có thể tạo link chia sẻ tạm thời bằng Cloudflare Tunnel.
+<div align="center">
+  <h1>🩺 Pima Indians Diabetes — End-to-End ML Web App</h1>
+  <p><strong>KNN Classification · GridSearchCV (ROC-AUC) · FastAPI · Static Next.js · Cloudflare Tunnel</strong></p>
+  <p>
+    <img alt="Python" src="https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&amp;logo=python&amp;logoColor=white">
+    <img alt="Scikit-learn" src="https://img.shields.io/badge/Scikit--learn-ML-F7931E?style=for-the-badge&amp;logo=scikitlearn&amp;logoColor=white">
+    <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-API-009688?style=for-the-badge&amp;logo=fastapi&amp;logoColor=white">
+    <img alt="Next.js" src="https://img.shields.io/badge/Next.js-App_Router-000000?style=for-the-badge&amp;logo=next.js&amp;logoColor=white">
+    <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-UI-06B6D4?style=for-the-badge&amp;logo=tailwindcss&amp;logoColor=white">
+    <img alt="Cloudflare Tunnel" src="https://img.shields.io/badge/Cloudflare_Tunnel-Public_Link-F38020?style=for-the-badge&amp;logo=cloudflare&amp;logoColor=white">
+  </p>
+  <p>Language / Ngôn ngữ: <a href="#-english-documentation">English</a> · <a href="#-tài-liệu-tiếng-việt">Tiếng Việt</a></p>
+</div>
 
-## Công nghệ
+<a id="-english-documentation"></a>
 
-- **Scikit-learn**: tiền xử lý, KNN, cross-validation và đánh giá.
-- **FastAPI**: API dự đoán và phục vụ giao diện tĩnh.
-- **Joblib**: lưu/tải mô hình đã huấn luyện.
-- **Next.js App Router** và **Tailwind CSS**: giao diện web.
-- **Recharts**: biểu đồ phân tích dữ liệu và đánh giá mô hình.
-- **Cloudflare Tunnel**: tạo URL công khai tạm thời qua `trycloudflare.com`.
+## 🌐 English Documentation
 
-## Kiến trúc và ML pipeline
+### 1. Project Overview
 
-Trình duyệt tải frontend tĩnh từ FastAPI. Giao diện gọi `GET /eda-metrics` để lấy số liệu và biểu đồ, và `POST /predict` để nhận dự đoán. Hai endpoint và frontend dùng chung origin; tài liệu API bị tắt.
+This project demonstrates binary diabetes-risk classification using the Pima Indians Diabetes dataset. A KNN model predicts the dataset label `Outcome` (`0` or `1`) from eight patient measurements.
 
-Quy trình huấn luyện trong `main.py`:
+The FastAPI backend serves both the exported Next.js frontend and its API from one origin. This avoids cross-origin requests and keeps deployment to a single service straightforward.
 
-1. Đọc CSV không có header, gán tên cột và khảo sát phân phối `Outcome` cùng các số 0 bất hợp lý.
-2. Chia train/test theo tỷ lệ 80/20, dùng `stratify=y`.
-3. Trong pipeline, chuyển số 0 ở `Glucose`, `BloodPressure`, `SkinThickness`, `Insulin`, `BMI` thành `NaN`, rồi điền median.
-4. Chuẩn hóa dữ liệu bằng `StandardScaler`.
-5. Huấn luyện `KNeighborsClassifier`.
-6. Dùng `GridSearchCV` với Stratified 5-fold để chọn `n_neighbors` trong `[3, 5, 7, 11]`, tối ưu ROC-AUC.
-7. Lưu mô hình tốt nhất vào `knn_pima_model.pkl`.
+### 2. System Architecture & ML Pipeline
 
-## Cấu trúc dự án
+```text
+CSV loading and EDA
+  -> Stratified train/test split (80/20)
+  -> Convert invalid biological zeros to NaN and median imputation
+  -> StandardScaler
+  -> KNN classifier
+  -> 5-fold GridSearchCV, selecting k by ROC-AUC
+  -> Joblib model artifact
+  -> FastAPI serves API and frontend/out
+  -> Optional Cloudflare Tunnel public URL
+```
+
+- Invalid zero values in `Glucose`, `BloodPressure`, `SkinThickness`, `Insulin`, and `BMI` are converted to missing values inside the sklearn pipeline.
+- `GridSearchCV` tests `n_neighbors` values `[3, 5, 7, 11]` and refits the best estimator using ROC-AUC.
+- `main.py` saves the selected model as `knn_pima_model.pkl`.
+- FastAPI exposes `GET /eda-metrics` and `POST /predict`. API documentation endpoints are disabled.
+
+### 3. Project Structure
 
 ```text
 pima_india/
-├── api.py                       # FastAPI, API và static frontend
-├── main.py                      # Huấn luyện, đánh giá và lưu mô hình
-├── ml_utils.py                  # Pipeline và xử lý số 0
-├── knn_pima_model.pkl           # Mô hình Joblib
-├── pima-indians-diabetes.csv    # Dữ liệu đầu vào
-├── requirements.txt             # Thư viện Python
-├── start_public.sh              # Khởi chạy ứng dụng và Cloudflare Tunnel
+├── api.py                       # FastAPI endpoints and static frontend hosting
+├── main.py                      # EDA, model training, evaluation, and serialization
+├── ml_utils.py                  # Shared preprocessing and KNN pipeline
+├── knn_pima_model.pkl           # Joblib model artifact
+├── pima-indians-diabetes.csv    # Dataset
+├── requirements.txt             # Python dependencies
+├── start_public.sh              # Starts FastAPI and a temporary Cloudflare Tunnel
 └── frontend/
-    ├── src/app/                 # Next.js App Router
-    ├── package.json
-    └── out/                     # Sinh ra bởi npm run build
+    ├── src/app/                 # Next.js App Router UI
+    ├── package.json             # Frontend dependencies and scripts
+    └── out/                     # Static export generated by npm run build
 ```
 
-## Cài đặt và chạy trên máy
+### 4. Quick Start
 
-Cần có Python 3, Node.js và npm. Từ thư mục `pima_india`:
+Requirements: Python 3, Node.js, npm, and (for public sharing) Cloudflare Tunnel.
+
+From the `pima_india` directory, install dependencies and build the static frontend:
 
 ```bash
 python3 -m venv .venv
@@ -55,29 +75,129 @@ cd frontend
 npm install
 npm run build
 cd ..
+```
+
+Run locally:
+
+```bash
 python -m uvicorn api:app --host localhost --port 8000
 ```
 
-Mở **http://localhost:8000**. Lệnh build tạo `frontend/out`, thư mục này được FastAPI phục vụ trực tiếp. Nếu mô hình đã tồn tại và không cần huấn luyện lại, có thể bỏ qua `python main.py`.
+Open [http://localhost:8000](http://localhost:8000). FastAPI serves the frontend from `frontend/out` and handles the API requests on the same origin.
 
-## Chia sẻ qua Internet
-
-Cài Cloudflare Tunnel một lần:
+To create a temporary public link on macOS:
 
 ```bash
 brew install cloudflared
-```
-
-Trong thư mục `pima_india`, chạy:
-
-```bash
 ./start_public.sh
 ```
 
-Script in URL `https://...trycloudflare.com` sau khi tunnel sẵn sàng. Giữ Terminal mở trong lúc chia sẻ; nhấn `Ctrl+C`, đóng Terminal hoặc tắt máy sẽ dừng server và làm link ngừng hoạt động. URL TryCloudflare là tạm thời và thay đổi sau mỗi lần chạy.
+Copy the `PUBLIC URL` printed by the script. Keep the server running while the link is in use; stopping the process or shutting down the host makes the tunnel unavailable. The URL changes when a new Quick Tunnel is started.
 
-## Chuyển dự án sang máy khác
+### 5. Portability / Moving to Another Server
 
-Cài Python/Node.js/npm và các dependency từ `requirements.txt` cùng `frontend/package.json`, sau đó build frontend để tạo `frontend/out` trước khi chạy API. Nên chạy lại `python main.py` trên máy đích để tạo mô hình tương thích với phiên bản Scikit-learn đang cài. Để chia sẻ công khai, máy đích cần cài `cloudflared` và có kết nối Internet.
+1. Copy or clone the complete `pima_india` directory, including the CSV dataset. Install a compatible Python 3 runtime, Node.js, and npm on the destination machine.
+2. Install Python dependencies, retrain the model with `python main.py`, then run `npm install` and `npm run build` in `frontend/`. The export in `frontend/out` is required before starting the API.
+3. Start FastAPI with `python -m uvicorn api:app --host 0.0.0.0 --port 8000`. Configure the host firewall or reverse proxy as needed. For a Cloudflare Tunnel, install `cloudflared`; `start_public.sh` requires macOS/Linux or a Bash-compatible environment such as WSL or Git Bash on Windows.
 
-> **Lưu ý:** Đây là dự án học tập/demo trên bộ dữ liệu Pima Indians; kết quả không thay thế chẩn đoán hoặc tư vấn y khoa.
+Rebuilding the model on the destination machine is recommended because Joblib artifacts may not be compatible across Scikit-learn versions.
+
+### 6. Disclaimer
+
+This is an educational and technical demo using the Pima Indians Diabetes dataset. Its predictions are not a medical diagnosis and must not replace advice or assessment from a qualified healthcare professional.
+
+---
+
+<a id="-tài-liệu-tiếng-việt"></a>
+
+## 🇻🇳 Tài liệu Tiếng Việt
+
+### 1. Tổng quan dự án
+
+Dự án minh họa bài toán phân loại nhị phân nguy cơ tiểu đường trên bộ dữ liệu Pima Indians Diabetes. Mô hình KNN dự đoán nhãn `Outcome` (`0` hoặc `1`) từ tám chỉ số của bệnh nhân.
+
+Backend FastAPI đồng thời phục vụ giao diện Next.js đã export tĩnh và các API trên cùng một origin. Kiến trúc này tránh yêu cầu cross-origin và giúp triển khai gọn trong một service.
+
+### 2. Kiến trúc hệ thống và ML Pipeline
+
+```text
+Đọc CSV và EDA
+  -> Chia train/test có stratify (80/20)
+  -> Đổi số 0 sinh học bất hợp lý thành NaN và điền median
+  -> StandardScaler
+  -> Bộ phân loại KNN
+  -> GridSearchCV 5-fold, chọn k theo ROC-AUC
+  -> Lưu mô hình bằng Joblib
+  -> FastAPI phục vụ API và frontend/out
+  -> Tùy chọn tạo URL công khai bằng Cloudflare Tunnel
+```
+
+- Số 0 bất hợp lý tại `Glucose`, `BloodPressure`, `SkinThickness`, `Insulin` và `BMI` được đổi thành giá trị thiếu bên trong sklearn pipeline.
+- `GridSearchCV` thử các giá trị `n_neighbors` `[3, 5, 7, 11]`, chọn estimator tốt nhất theo ROC-AUC và huấn luyện lại trên tập train.
+- `main.py` lưu mô hình được chọn thành `knn_pima_model.pkl`.
+- FastAPI cung cấp `GET /eda-metrics` và `POST /predict`; các endpoint tài liệu API đã được tắt.
+
+### 3. Cấu trúc dự án
+
+```text
+pima_india/
+├── api.py                       # API FastAPI và phục vụ frontend tĩnh
+├── main.py                      # EDA, huấn luyện, đánh giá và lưu mô hình
+├── ml_utils.py                  # Tiền xử lý dùng chung và pipeline KNN
+├── knn_pima_model.pkl           # Mô hình Joblib
+├── pima-indians-diabetes.csv    # Bộ dữ liệu
+├── requirements.txt             # Thư viện Python
+├── start_public.sh              # Chạy FastAPI và Cloudflare Tunnel tạm thời
+└── frontend/
+    ├── src/app/                 # Giao diện Next.js App Router
+    ├── package.json             # Dependency và lệnh frontend
+    └── out/                     # Bản export tĩnh từ npm run build
+```
+
+### 4. Bắt đầu nhanh
+
+Cần có Python 3, Node.js, npm và (nếu chia sẻ công khai) Cloudflare Tunnel.
+
+Từ thư mục `pima_india`, cài dependency và build giao diện tĩnh:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python main.py
+cd frontend
+npm install
+npm run build
+cd ..
+```
+
+Chạy ứng dụng trên máy:
+
+```bash
+python -m uvicorn api:app --host localhost --port 8000
+```
+
+Mở [http://localhost:8000](http://localhost:8000). FastAPI phục vụ giao diện từ `frontend/out` và xử lý API trên cùng origin.
+
+Để tạo link công khai tạm thời trên macOS:
+
+```bash
+brew install cloudflared
+./start_public.sh
+```
+
+Sao chép dòng `PUBLIC URL` được script in ra. Giữ server hoạt động trong thời gian chia sẻ; dừng tiến trình hoặc tắt máy chủ sẽ làm tunnel ngừng hoạt động. URL sẽ đổi khi tạo Quick Tunnel mới.
+
+### 5. Khả năng chuyển sang máy chủ khác
+
+1. Sao chép hoặc clone toàn bộ thư mục `pima_india`, bao gồm CSV. Cài Python 3 tương thích, Node.js và npm trên máy đích.
+2. Cài dependency Python, chạy `python main.py` để huấn luyện lại mô hình, sau đó chạy `npm install` và `npm run build` trong `frontend/`. Cần có `frontend/out` trước khi khởi động API.
+3. Chạy FastAPI bằng `python -m uvicorn api:app --host 0.0.0.0 --port 8000`. Cấu hình firewall hoặc reverse proxy phù hợp. Nếu dùng Cloudflare Tunnel, cài `cloudflared`; `start_public.sh` cần macOS/Linux hoặc môi trường hỗ trợ Bash như WSL/Git Bash trên Windows.
+
+Nên tạo lại mô hình trên máy đích vì artifact Joblib có thể không tương thích giữa các phiên bản Scikit-learn.
+
+### 6. Tuyên bố miễn trừ trách nhiệm
+
+Đây là dự án học tập và demo kỹ thuật sử dụng bộ dữ liệu Pima Indians Diabetes. Dự đoán không phải chẩn đoán y khoa và không thay thế việc đánh giá hoặc tư vấn từ chuyên gia y tế.
+
+[⬆️ Back to top / Lên đầu trang](#top)
