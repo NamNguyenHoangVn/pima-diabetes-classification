@@ -11,6 +11,10 @@
     <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-UI-06B6D4?style=for-the-badge&amp;logo=tailwindcss&amp;logoColor=white">
     <img alt="Cloudflare Tunnel" src="https://img.shields.io/badge/Cloudflare_Tunnel-Public_Link-F38020?style=for-the-badge&amp;logo=cloudflare&amp;logoColor=white">
   </p>
+  <p>
+    <a href="https://huggingface.co/hoangnam12332/pima-diabetes-knn"><img alt="Hugging Face Model" src="https://img.shields.io/badge/Hugging_Face-Model-FFD21E?style=for-the-badge&amp;logo=huggingface&amp;logoColor=black"></a>
+    <a href="https://huggingface.co/datasets/hoangnam12332/pima-indians-diabetes"><img alt="Hugging Face Dataset" src="https://img.shields.io/badge/Hugging_Face-Dataset-FFD21E?style=for-the-badge&amp;logo=huggingface&amp;logoColor=black"></a>
+  </p>
   <p>Language / Ngôn ngữ: <a href="#-english-documentation">English</a> · <a href="#-tài-liệu-tiếng-việt">Tiếng Việt</a></p>
 </div>
 
